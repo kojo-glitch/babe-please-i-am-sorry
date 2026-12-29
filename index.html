@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Babe, I’m sorry</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%8D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{
+  --night1:#17142A;--night2:#3A2748;--paper:#FBF5EA;--ink:#3A2E36;--muted:#7A6A72;
+  --gold:#E9B872;--rose:#D98E9C;--line:rgba(58,46,54,.16);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{
+  font-family:"Lora",Georgia,"Times New Roman",serif;color:var(--paper);overflow:hidden;
+  background:radial-gradient(110% 80% at 50% 100%,var(--night2),var(--night1) 70%) fixed;
+  -webkit-tap-highlight-color:transparent;
+}
+.dust{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.dust i{position:absolute;bottom:-12px;width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.35;animation:rise linear infinite}
+@keyframes rise{to{transform:translate(18px,-110vh);opacity:0}}
+
+.stage{position:fixed;inset:0;z-index:5}
+.page{position:absolute;inset:0;display:flex;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 40px) 24px calc(env(safe-area-inset-bottom,0px) + 56px);
+  visibility:hidden;opacity:0;pointer-events:none}
+.page.active{visibility:visible;opacity:1;pointer-events:auto}
+.in{margin:auto;width:100%;max-width:520px;text-align:center}
+.page.go-in{animation:pin .9s cubic-bezier(.2,.8,.2,1) both}
+.page.go-out{visibility:visible;animation:pout .7s ease both}
+@keyframes pin{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes pout{to{opacity:0;transform:translateY(-18px)}}
+
+.hand{font-family:"Caveat","Segoe Script",cursive;font-weight:600;font-size:clamp(3rem,15vw,4.6rem);line-height:1;margin:0;color:var(--gold);outline:none}
+.hand.sm{font-size:clamp(2.4rem,11vw,3.4rem)}
+p{font-size:1.2rem;line-height:1.8;margin:1.1rem 0 0}
+.soft{color:#D9CCDA}
+.ln{opacity:0}
+.page.active .ln{animation:ln 1s var(--d,.4s) ease both}
+@keyframes ln{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+
+.note{background:var(--paper);color:var(--ink);border-radius:6px;padding:26px 24px;text-align:left;margin-top:1.6rem;
+  box-shadow:0 24px 50px -24px rgba(0,0,0,.7);transform:rotate(-.6deg)}
+.note p{font-size:1.15rem;margin:0 0 1rem;padding-left:1.4rem;position:relative}
+.note p:last-child{margin:0}
+.note p::before{content:"♥";position:absolute;left:0;color:var(--rose);font-size:.9rem;top:.15rem}
+
+.btn{font:inherit;font-weight:500;font-size:1.05rem;cursor:pointer;border:1px solid var(--gold);border-radius:99px;padding:.9rem 2rem;margin-top:1.8rem;
+  color:#2A1F2A;background:var(--gold);transition:transform .25s,box-shadow .25s,background .25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -12px var(--gold)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--paper);border-color:rgba(251,245,234,.4)}
+.btn.ghost:hover{background:rgba(251,245,234,.08);box-shadow:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+
+.choices{display:grid;gap:12px;margin-top:1.8rem}
+.choices .btn{margin-top:0}
+.choice.picked{outline:3px solid var(--rose);outline-offset:3px}
+.choice:disabled{cursor:default;opacity:.6}
+.choice.picked:disabled{opacity:1}
+.reply{margin-top:1.6rem;text-align:left;padding:20px;border-radius:14px;background:rgba(251,245,234,.08);border:1px solid rgba(251,245,234,.2)}
+.reply.show{animation:pin .7s both}
+.reply h3{margin:0 0 .4rem;font-family:"Caveat",cursive;font-size:2rem;color:var(--gold);font-weight:600}
+.reply p{margin:0 0 .8rem;font-size:1.05rem;line-height:1.6}
+.bubble{white-space:pre-wrap;background:rgba(233,184,114,.16);border-radius:16px 16px 4px 16px;padding:.8rem 1rem;font-size:1rem;line-height:1.55}
+.wa{display:block;text-align:center;text-decoration:none;font-weight:600;background:#25D366;color:#06361A;border-radius:99px;padding:.95rem;margin-top:1rem}
+.sig{font-family:"Caveat",cursive;font-size:2rem;color:var(--gold);margin-top:1.2rem}
+.dots{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:20;display:flex;gap:8px;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(251,245,234,.25);transition:all .5s}
+.dots i.on{background:var(--gold);transform:scale(1.4)}
+.hearts{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.hearts span{position:absolute;bottom:-30px;animation:up linear forwards}
+@keyframes up{to{transform:translateY(-112vh) translateX(var(--dx,0));opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .dust,.hearts{display:none}
+  .page.active .ln{animation:none;opacity:1}
+  .page.go-in,.page.go-out{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="dust" id="dust" aria-hidden="true"></div>
+<div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<main class="stage">
+  <section class="page active" id="p1" aria-label="Apology">
+    <div class="in">
+      <h1 class="hand ln" style="--d:.3s" tabindex="-1">Babe, I’m sorry.</h1>
+      <p class="soft ln" style="--d:1.4s">Emmanuella Dzigbodzi Atsigah, please read this first. It’s short, I promise.</p>
+      <button class="btn ln" style="--d:2.4s" type="button" data-next>Read it</button>
+    </div>
+  </section>
+
+  <section class="page" id="p2" aria-label="Honest words">
+    <div class="in">
+      <h2 class="hand sm ln" style="--d:.3s" tabindex="-1">Money no dey at the moment.</h2>
+      <p class="ln" style="--d:1.3s">I won’t hide behind excuses. I know it hurt you, and I hate that I’m the reason.</p>
+      <p class="soft ln" style="--d:2.3s">You deserve more than a sorry. I know that too.</p>
+      <button class="btn ln" style="--d:3.3s" type="button" data-next>Keep going</button>
+    </div>
+  </section>
+
+  <section class="page" id="p3" aria-label="Promises">
+    <div class="in">
+      <h2 class="hand sm ln" style="--d:.3s" tabindex="-1">What I can promise you</h2>
+      <div class="note ln" style="--d:1.2s">
+        <p>I will try my possible best to make you happy.</p>
+        <p>I will give you what I have right now: my time, my attention and my effort.</p>
+        <p>When things get better, you’ll see it. No big talk, just real change.</p>
+      </div>
+      <button class="btn ln" style="--d:2.4s" type="button" data-next>One more thing</button>
+    </div>
+  </section>
+
+  <section class="page" id="p4" aria-label="Forgiveness">
+    <div class="in">
+      <h2 class="hand ln" style="--d:.3s" tabindex="-1">Am I forgiven?</h2>
+      <p class="soft ln" style="--d:1.2s">Whatever you say, I’ll respect it. I love you.</p>
+      <div class="choices ln" style="--d:2s">
+        <button class="btn choice" type="button" data-a="yes">Yes, you’re forgiven 💛</button>
+        <button class="btn ghost choice" type="button" data-a="talk">Not yet, let’s talk</button>
+        <button class="btn ghost choice" type="button" data-a="time">I need a little time</button>
+      </div>
+      <div class="reply" id="reply" role="status" aria-live="polite" hidden>
+        <h3 id="rTitle"></h3>
+        <p id="rText"></p>
+        <div class="bubble" id="rMsg"></div>
+        <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Send it to Bezos on WhatsApp</a>
+      </div>
+      <div class="sig ln" style="--d:2.6s">Yours, Bezos</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var WA="233560408541";
+  var pages=[].slice.call(document.querySelectorAll(".page"));
+  var dots=[].slice.call(document.querySelectorAll("#dots i"));
+  var cur=0,busy=false;
+
+  /* Quiet drifting dust */
+  var dust=document.getElementById("dust"),i,e;
+  if(!RM){
+    for(i=0;i<26;i++){
+      e=document.createElement("i");
+      e.style.left=(Math.random()*100)+"%";
+      e.style.animationDuration=(14+Math.random()*16).toFixed(1)+"s";
+      e.style.animationDelay=(-Math.random()*20).toFixed(1)+"s";
+      e.style.width=e.style.height=(2+Math.random()*3).toFixed(1)+"px";
+      dust.appendChild(e);
+    }
+  }
+
+  /* Pages */
+  function go(to){
+    if(busy||to>=pages.length)return;
+    busy=true;
+    var from=pages[cur],nxt=pages[to];
+    dots.forEach(function(d,k){d.classList.toggle("on",k===to)});
+    nxt.scrollTop=0;
+    if(RM){from.classList.remove("active");nxt.classList.add("active");cur=to;busy=false;return}
+    from.classList.add("go-out");
+    setTimeout(function(){
+      from.classList.remove("active","go-out");
+      nxt.classList.add("active","go-in");
+      setTimeout(function(){
+        nxt.classList.remove("go-in");cur=to;busy=false;
+        var h=nxt.querySelector("h1,h2");if(h)h.focus({preventScroll:true});
+      },900);
+    },650);
+  }
+  [].forEach.call(document.querySelectorAll("[data-next]"),function(b){
+    b.addEventListener("click",function(){go(cur+1)});
+  });
+
+  /* Gentle hearts for a yes */
+  var hb=document.getElementById("hearts");
+  function hearts(){
+    if(RM)return;
+    var set=["💛","🤍","💕","✨"];
+    for(var k=0;k<26;k++){
+      var h=document.createElement("span");
+      h.textContent=set[Math.floor(Math.random()*set.length)];
+      h.style.left=(Math.random()*100)+"vw";
+      h.style.fontSize=(16+Math.random()*20).toFixed(0)+"px";
+      h.style.setProperty("--dx",((Math.random()*2-1)*40).toFixed(0)+"px");
+      h.style.animationDuration=(5+Math.random()*4).toFixed(1)+"s";
+      h.style.animationDelay=(Math.random()*1.5).toFixed(1)+"s";
+      hb.appendChild(h);
+    }
+    setTimeout(function(){hb.innerHTML=""},11000);
+  }
+
+  /* Her answer */
+  var replies={
+    yes:{
+      title:"Thank you, my love.",
+      text:"I won’t take this for granted. I’ll show you, not just tell you.",
+      msg:"I forgive you, babe 💛\n\nMoney will come. Just keep showing up for me.\n\n— Emmanuella"
+    },
+    talk:{
+      title:"That’s fair.",
+      text:"I’m ready to listen. No excuses, just me, hearing you out.",
+      msg:"Not yet, babe. Let’s talk first. Call me when you can.\n\n— Emmanuella"
+    },
+    time:{
+      title:"Take all the time you need.",
+      text:"I’ll be here, doing my best, whenever you’re ready.",
+      msg:"I need a little time, babe. I love you, but please give me a moment.\n\n— Emmanuella"
+    }
+  };
+  var answered=false,choices=[].slice.call(document.querySelectorAll(".choice")),box=document.getElementById("reply");
+  choices.forEach(function(b){
+    b.addEventListener("click",function(){
+      if(answered)return;answered=true;
+      var k=b.getAttribute("data-a"),r=replies[k];
+      choices.forEach(function(x){x.disabled=true;x.classList.toggle("picked",x===b)});
+      document.getElementById("rTitle").textContent=r.title;
+      document.getElementById("rText").textContent=r.text;
+      document.getElementById("rMsg").textContent=r.msg;
+      var url="https://wa.me/"+WA+"?text="+encodeURIComponent(r.msg);
+      document.getElementById("wa").href=url;
+      box.hidden=false;box.classList.add("show");
+      box.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});
+      if(k==="yes")hearts();
+      setTimeout(function(){window.open(url,"_blank","noopener")},1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>
